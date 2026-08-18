@@ -1,0 +1,16 @@
+{
+  "name": "k2509-kreuzwortraetsel",
+  "version": "1.0.0",
+  "description": "Interaktive Kreuzworträtsel zur IHK-Prüfungsvorbereitung IT-Berufe, auf Basis der Westermann-Lehrbuchreihe",
+  "private": true,
+  "scripts": {
+    "build": "node build/build.js",
+    "test": "node build/test.js",
+    "check": "npm run build && npm test",
+    "serve": "npx --yes serve ."
+  },
+  "devDependencies": {
+    "jsdom": "^24.0.0"
+  },
+  "license": "UNLICENSED"
+}

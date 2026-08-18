@@ -1,0 +1,392 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>K25-09 Kreuzworträtsel · IT-Berufe</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,800&family=JetBrains+Mono:wght@400;600;700&family=Source+Sans+3:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #faf7f2;
+    --bg-card: #ffffff;
+    --bg-card-hover: #fcfaf6;
+    --ink: #1a1a1a;
+    --ink-soft: #5a5a5a;
+    --ink-faint: #999;
+    --border: #e8e2d8;
+    --border-strong: #d4ccc0;
+    --shadow: 0 1px 2px rgba(0,0,0,.04), 0 4px 16px rgba(0,0,0,.06);
+
+    --ap1: #1e5a96;        --ap1-soft: #e1ecf6;
+    --ap2: #7a2238;        --ap2-soft: #f3e0e5;
+    --wiso: #2d6a3a;       --wiso-soft: #dcecdf;
+    --both: #6b4a8f;       --both-soft: #ece2f4;
+
+    --accent: var(--ap1);
+    --accent-soft: var(--ap1-soft);
+
+    --correct: #2d7a3e;
+    --correct-soft: #dcf0e0;
+    --wrong: #b03030;
+    --wrong-soft: #fce0e0;
+
+    --cell-fill: #ffffff;
+    --cell-active: #fdf0d5;
+    --cell-word: #fbf6ea;
+    --grid-line: #2a2a2a;
+  }
+
+  [data-theme="dark"] {
+    --bg: #16171a;
+    --bg-card: #1f2125;
+    --bg-card-hover: #25282d;
+    --ink: #ececec;
+    --ink-soft: #a8a8a8;
+    --ink-faint: #6a6a6a;
+    --border: #2e3138;
+    --border-strong: #3a3e46;
+    --shadow: 0 1px 2px rgba(0,0,0,.3), 0 4px 16px rgba(0,0,0,.4);
+
+    --ap1: #5b9bd5;        --ap1-soft: #1f2f44;
+    --ap2: #d47a90;        --ap2-soft: #3a2028;
+    --wiso: #6bbf7f;       --wiso-soft: #1c3122;
+    --both: #b18fd6;       --both-soft: #2c2338;
+
+    --correct: #5cc272;    --correct-soft: #1d3524;
+    --wrong: #e07575;      --wrong-soft: #3a2020;
+
+    --cell-fill: #262930;
+    --cell-active: #4a3c1c;
+    --cell-word: #33323a;
+    --grid-line: #0d0e10;
+  }
+
+  * { box-sizing: border-box; }
+
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: 'Source Sans 3', system-ui, sans-serif;
+    font-size: 16px;
+    line-height: 1.55;
+    -webkit-text-size-adjust: 100%;
+  }
+
+  .wrap { max-width: 1180px; margin: 0 auto; padding: 28px 20px 72px; }
+
+  /* ---------- Kopf ---------- */
+  .top {
+    display: flex; align-items: flex-start; gap: 20px;
+    padding-bottom: 22px; margin-bottom: 30px;
+    border-bottom: 2px solid var(--border-strong);
+  }
+  .eyebrow {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px; letter-spacing: .14em; text-transform: uppercase;
+    color: var(--ink-faint); margin-bottom: 6px;
+  }
+  h1 {
+    font-family: 'Fraunces', Georgia, serif;
+    font-weight: 800; font-size: clamp(26px, 4.4vw, 40px);
+    margin: 0; line-height: 1.08; letter-spacing: -.015em;
+  }
+  h1 em { font-style: italic; font-weight: 400; }
+  .tagline { color: var(--ink-soft); font-size: 15px; margin-top: 8px; max-width: 62ch; }
+  .top-actions { margin-left: auto; display: flex; gap: 8px; flex-shrink: 0; }
+
+  .icon-btn {
+    background: var(--bg-card); border: 1px solid var(--border-strong);
+    color: var(--ink-soft); border-radius: 8px; padding: 7px 11px;
+    cursor: pointer; font-size: 15px; line-height: 1; font-family: inherit;
+    transition: background .15s, color .15s;
+  }
+  .icon-btn:hover { background: var(--bg-card-hover); color: var(--ink); }
+  .icon-btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+  /* ---------- Übersicht ---------- */
+  .legend {
+    display: flex; flex-wrap: wrap; gap: 8px 18px;
+    margin-bottom: 24px; font-size: 13px; color: var(--ink-soft);
+    align-items: center;
+  }
+  .legend .dot { width: 9px; height: 9px; border-radius: 50%; display: inline-block; margin-right: 6px; vertical-align: baseline; }
+
+  .puzzle-list { display: grid; gap: 14px; }
+
+  .p-card {
+    display: grid; grid-template-columns: 62px 1fr auto; gap: 20px; align-items: center;
+    background: var(--bg-card); border: 1px solid var(--border);
+    border-left: 4px solid var(--card-accent, var(--accent));
+    border-radius: 10px; padding: 16px 20px;
+    cursor: pointer; text-align: left; width: 100%; font-family: inherit; color: inherit;
+    box-shadow: var(--shadow); transition: transform .13s ease, background .13s;
+  }
+  .p-card:hover { background: var(--bg-card-hover); transform: translateX(3px); }
+  .p-card:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+
+  .p-nr {
+    font-family: 'Fraunces', serif; font-weight: 800; font-size: 34px;
+    color: var(--card-accent); line-height: 1; letter-spacing: -.03em;
+  }
+  .p-title { font-family: 'Fraunces', serif; font-weight: 600; font-size: 19px; line-height: 1.25; }
+  .p-sub { color: var(--ink-soft); font-size: 14px; margin-top: 3px; }
+  .p-meta {
+    font-family: 'JetBrains Mono', monospace; font-size: 11px;
+    color: var(--ink-faint); margin-top: 8px; display: flex; flex-wrap: wrap; gap: 6px 14px;
+  }
+  .badge {
+    display: inline-block; padding: 2px 8px; border-radius: 4px;
+    font-family: 'JetBrains Mono', monospace; font-size: 10.5px; font-weight: 600;
+    letter-spacing: .06em; background: var(--card-accent-soft); color: var(--card-accent);
+  }
+  .p-progress { text-align: right; min-width: 88px; }
+  .p-ring { font-family: 'JetBrains Mono', monospace; font-size: 13px; color: var(--ink-soft); }
+  .p-bar { height: 4px; background: var(--border); border-radius: 2px; margin-top: 6px; overflow: hidden; width: 84px; }
+  .p-bar span { display: block; height: 100%; background: var(--card-accent); width: 0; transition: width .3s; }
+  .p-done { color: var(--correct); font-weight: 600; }
+
+  /* ---------- Rätselansicht ---------- */
+  .crumb {
+    display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
+    font-size: 14px; color: var(--ink-soft); margin-bottom: 16px;
+  }
+  .crumb button {
+    background: none; border: none; color: var(--accent); cursor: pointer;
+    font: inherit; padding: 0; text-decoration: underline; text-underline-offset: 3px;
+  }
+  .crumb .sep { color: var(--ink-faint); }
+
+  .puzzle-head { margin-bottom: 20px; }
+  .puzzle-head h2 { font-family: 'Fraunces', serif; font-weight: 700; font-size: 25px; margin: 0 0 5px; line-height: 1.2; }
+  .puzzle-head .sub { color: var(--ink-soft); font-size: 15px; }
+
+  .board { display: grid; grid-template-columns: minmax(0, auto) minmax(300px, 1fr); gap: 30px; align-items: start; }
+
+  .grid-col { min-width: 0; }
+  .grid-scroll { overflow-x: auto; padding-bottom: 4px; }
+
+  .grid {
+    display: grid; gap: 0; background: var(--grid-line);
+    border: 2px solid var(--grid-line); width: max-content;
+    border-radius: 3px; user-select: none;
+  }
+  .cell {
+    position: relative; width: var(--cs, 34px); height: var(--cs, 34px);
+    background: transparent;
+  }
+  .cell.on { background: var(--cell-fill); box-shadow: inset 0 0 0 1px var(--grid-line); cursor: pointer; }
+  .cell.inword { background: var(--cell-word); }
+  .cell.focus { background: var(--cell-active); }
+  .cell.bad { background: var(--wrong-soft); }
+  .cell.ok { background: var(--correct-soft); }
+  .cell .num {
+    position: absolute; top: 1px; left: 2px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: calc(var(--cs, 34px) * .27); line-height: 1;
+    color: var(--ink-faint); pointer-events: none;
+  }
+  .cell .ch {
+    position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
+    font-family: 'JetBrains Mono', monospace; font-weight: 600;
+    font-size: calc(var(--cs, 34px) * .56); color: var(--ink);
+    padding-top: calc(var(--cs, 34px) * .1); pointer-events: none;
+  }
+  .cell.bad .ch { color: var(--wrong); }
+  .cell.revealed .ch { color: var(--accent); font-weight: 700; }
+
+  #hidden-input {
+    position: absolute; opacity: 0; pointer-events: none;
+    width: 1px; height: 1px; border: 0; padding: 0;
+  }
+
+  /* aktiver Hinweis */
+  .active-clue {
+    background: var(--bg-card); border: 1px solid var(--border);
+    border-left: 3px solid var(--accent);
+    border-radius: 8px; padding: 12px 16px; margin: 16px 0;
+    display: flex; gap: 14px; align-items: flex-start; min-height: 62px;
+  }
+  .active-clue .ac-n {
+    font-family: 'JetBrains Mono', monospace; font-weight: 700; font-size: 15px;
+    color: var(--accent); white-space: nowrap; padding-top: 1px;
+  }
+  .active-clue .ac-txt { font-size: 15.5px; line-height: 1.45; }
+  .active-clue .ac-src {
+    font-family: 'JetBrains Mono', monospace; font-size: 11px;
+    color: var(--ink-faint); margin-top: 5px;
+  }
+
+  .tools { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 8px; }
+  .btn {
+    font-family: inherit; font-size: 14px; font-weight: 500;
+    padding: 8px 14px; border-radius: 7px; cursor: pointer;
+    border: 1px solid var(--border-strong); background: var(--bg-card); color: var(--ink);
+    transition: background .13s, border-color .13s;
+  }
+  .btn:hover { background: var(--bg-card-hover); border-color: var(--accent); }
+  .btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .btn.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+  .btn.primary:hover { filter: brightness(1.1); }
+  .btn.small { font-size: 13px; padding: 6px 11px; }
+
+  .switch { display: flex; align-items: center; gap: 7px; font-size: 13.5px; color: var(--ink-soft); margin-left: auto; }
+  .switch input { accent-color: var(--accent); width: 15px; height: 15px; }
+
+  .status-line {
+    font-family: 'JetBrains Mono', monospace; font-size: 12px;
+    color: var(--ink-faint); margin-top: 12px; display: flex; gap: 16px; flex-wrap: wrap;
+  }
+
+  /* Hinweisliste */
+  .clues { display: grid; grid-template-columns: 1fr 1fr; gap: 26px; }
+  .clue-block h3 {
+    font-family: 'JetBrains Mono', monospace; font-size: 11px; font-weight: 700;
+    letter-spacing: .14em; text-transform: uppercase; color: var(--ink-faint);
+    margin: 0 0 10px; padding-bottom: 7px; border-bottom: 1px solid var(--border);
+  }
+  .clue-list { list-style: none; margin: 0; padding: 0; }
+  .clue-item {
+    display: grid; grid-template-columns: 26px 1fr; gap: 8px;
+    padding: 7px 8px; border-radius: 6px; cursor: pointer; font-size: 14.2px; line-height: 1.4;
+    transition: background .12s;
+  }
+  .clue-item:hover { background: var(--bg-card-hover); }
+  .clue-item.active { background: var(--accent-soft); }
+  .clue-item.solved { color: var(--ink-faint); }
+  .clue-item.solved .ci-txt { text-decoration: line-through; text-decoration-thickness: 1px; }
+  .ci-n { font-family: 'JetBrains Mono', monospace; font-weight: 600; font-size: 13px; color: var(--ink-soft); text-align: right; }
+  .clue-item.active .ci-n { color: var(--accent); }
+  .ci-len { font-family: 'JetBrains Mono', monospace; font-size: 11.5px; color: var(--ink-faint); }
+
+  .done-banner {
+    background: var(--correct-soft); border: 1px solid var(--correct);
+    color: var(--correct); border-radius: 8px; padding: 14px 18px;
+    margin-bottom: 18px; font-weight: 600;
+  }
+  .done-banner span { display: block; font-weight: 400; color: var(--ink-soft); font-size: 14px; margin-top: 3px; }
+
+  footer {
+    margin-top: 44px; padding-top: 18px; border-top: 1px solid var(--border);
+    font-family: 'JetBrains Mono', monospace; font-size: 11.5px; color: var(--ink-faint);
+    line-height: 1.7;
+  }
+
+  footer a.sister { color: var(--ink-soft); text-decoration: underline; text-underline-offset: 3px; }
+  footer a.sister:hover { color: var(--accent); }
+
+  .hidden { display: none !important; }
+
+  @media (max-width: 900px) {
+    .board { grid-template-columns: 1fr; gap: 22px; }
+    .clues { grid-template-columns: 1fr; gap: 20px; }
+    .active-clue { position: sticky; top: 8px; z-index: 5; box-shadow: var(--shadow); }
+  }
+  @media (max-width: 620px) {
+    .wrap { padding: 20px 13px 60px; }
+    .top { flex-wrap: wrap; }
+    .top-actions { margin-left: 0; }
+    .p-card { grid-template-columns: 44px 1fr; gap: 14px; padding: 14px; }
+    .p-nr { font-size: 26px; }
+    .p-progress { grid-column: 2; text-align: left; }
+    .p-bar { width: 100%; max-width: 160px; }
+  }
+
+  @media print {
+    body { background: #fff; }
+    .top-actions, .tools, .crumb, .active-clue, footer, .switch { display: none !important; }
+    .board { grid-template-columns: 1fr; }
+    .cell .ch { display: none; }
+    .grid { break-inside: avoid; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    * { transition: none !important; animation: none !important; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="top">
+    <div>
+      <div class="eyebrow">IT-Berufe · Westermann · IHK-Vorbereitung</div>
+      <h1>K25-09 <em>Kreuzworträtsel</em></h1>
+      <div class="tagline">Acht Rätsel entlang der Prüfungsbereiche. Jeder Hinweis nennt sein Kapitel &ndash; wer hängen bleibt, weiß, wo nachzuschlagen ist.</div>
+    </div>
+    <div class="top-actions">
+      <button class="icon-btn" id="btn-theme" title="Hell / Dunkel umschalten" aria-label="Hell oder Dunkel umschalten">◐</button>
+      <button class="icon-btn" id="btn-print" title="Drucken (ohne Lösungen)" aria-label="Drucken">⎙</button>
+    </div>
+  </header>
+
+  <!-- ============ ÜBERSICHT ============ -->
+  <section id="screen-list">
+    <div class="legend" id="legend"></div>
+    <div class="puzzle-list" id="puzzle-list"></div>
+  </section>
+
+  <!-- ============ RÄTSEL ============ -->
+  <section id="screen-puzzle" class="hidden">
+    <div class="crumb">
+      <button id="btn-back">Alle Rätsel</button>
+      <span class="sep">/</span>
+      <span id="crumb-now"></span>
+    </div>
+
+    <div class="puzzle-head">
+      <h2 id="pz-title"></h2>
+      <div class="sub" id="pz-sub"></div>
+    </div>
+
+    <div id="done-banner" class="done-banner hidden"></div>
+
+    <div class="board">
+      <div class="grid-col">
+        <div class="grid-scroll">
+          <div class="grid" id="grid"></div>
+        </div>
+        <input id="hidden-input" autocomplete="off" autocorrect="off" autocapitalize="characters" spellcheck="false" aria-label="Buchstabeneingabe">
+        <div class="active-clue" id="active-clue">
+          <div class="ac-n" id="ac-n"></div>
+          <div>
+            <div class="ac-txt" id="ac-txt"></div>
+            <div class="ac-src" id="ac-src"></div>
+          </div>
+        </div>
+        <div class="tools">
+          <button class="btn small" id="t-check-word">Wort prüfen</button>
+          <button class="btn small" id="t-check-all">Alles prüfen</button>
+          <button class="btn small" id="t-letter">Buchstabe zeigen</button>
+          <button class="btn small" id="t-word">Wort auflösen</button>
+          <button class="btn small" id="t-clear">Zurücksetzen</button>
+          <label class="switch"><input type="checkbox" id="t-auto" checked> Wörter sofort prüfen</label>
+        </div>
+        <div class="status-line">
+          <span id="st-solved"></span>
+          <span id="st-help"></span>
+        </div>
+      </div>
+
+      <div class="clues">
+        <div class="clue-block">
+          <h3>Waagerecht</h3>
+          <ul class="clue-list" id="clues-a"></ul>
+        </div>
+        <div class="clue-block">
+          <h3>Senkrecht</h3>
+          <ul class="clue-list" id="clues-d"></ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    Quellen: Westermann · IT-Berufe · Grundstufe (2020), Fachstufe I (2022), Fachstufe II (2023)<br>
+    Umlaute als AE / OE / UE, ß als SS · Fortschritt wird lokal im Browser gespeichert · offline nutzbar · v1.0<br>
+    <a class="sister" href="https://philipp-di.github.io/K2509-Westermann-Quiz/">Schwesterprojekt: K25-09 Westermann-Quiz &rarr;</a>
+  </footer>
+
+</div>
